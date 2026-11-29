@@ -1,0 +1,4 @@
+name: One Chord Vamp (minor, modal)
+feel: straight
+bars: "i7 | i7 | i7 | i7"
+scales: [dorian, minor_pentatonic, blues]

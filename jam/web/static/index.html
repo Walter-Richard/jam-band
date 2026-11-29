@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jam</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">Jam</span>
+    <span id="songline" class="songline">loading…</span>
+  </div>
+  <div class="transport">
+    <span id="mode" class="pill">connecting</span>
+    <button id="btn-start" class="btn primary" title="Space">Start</button>
+    <button id="btn-stop" class="btn" title="Esc">Stop</button>
+    <button id="btn-ending" class="btn" title="E">Ending</button>
+    <button id="btn-push" class="btn" title="P">Push</button>
+    <button id="btn-layout" class="btn" title="L">Lay out</button>
+    <button id="btn-calibrate" class="btn ghost" title="C">Calibrate</button>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main class="layout">
+  <aside class="card settings">
+    <h2>Song</h2>
+    <label>Key
+      <div class="row">
+        <select id="set-tonic"></select>
+        <div class="seg" id="set-mode">
+          <button data-v="major">Major</button><button data-v="minor">Minor</button>
+        </div>
+      </div>
+    </label>
+    <label>Tempo
+      <div class="row">
+        <input id="set-tempo-range" type="range" min="50" max="220" step="1">
+        <input id="set-tempo" type="number" min="40" max="260" step="1">
+        <button id="btn-tap" class="btn small" title="Tap 4+ times">Tap</button>
+      </div>
+    </label>
+    <label>Form <select id="set-form"></select></label>
+    <label>Feel <select id="set-feel"></select></label>
+    <p id="locked-note" class="note" hidden>Stop the band to change key, tempo, form or feel.</p>
+
+    <h2>Sounds</h2>
+    <label>Keys <select id="set-keys-sound"></select></label>
+    <label>Bass <select id="set-bass-sound"></select></label>
+    <h2>Mix</h2>
+    <label class="mix">Drums <input data-role="drums" type="range" min="0" max="127"></label>
+    <label class="mix">Bass <input data-role="bass" type="range" min="0" max="127"></label>
+    <label class="mix">Keys <input data-role="keys" type="range" min="0" max="127"></label>
+    <h2>Audio</h2>
+    <div class="io"><span class="dim">Sound out</span> <b id="io-out">checking…</b></div>
+    <label>Mic (what hears your guitar) <select id="set-input"></select></label>
+    <p class="note" id="mic-note">Headphones for the band, the laptop mic for your guitar.</p>
+  </aside>
+
+  <section class="main">
+    <div class="card chart-card">
+      <div class="chart-head">
+        <h2 id="chart-title">Chart</h2>
+        <div id="where" class="where"></div>
+      </div>
+      <div id="chart" class="chart"></div>
+    </div>
+
+    <div class="card fret-card">
+      <div class="steps">
+        <button id="step-prev" class="btn small" title="Previous (←)">◀</button>
+        <div id="chips" class="chord-chips"></div>
+        <button id="step-next" class="btn small" title="Next (→)">▶</button>
+      </div>
+      <div class="fret-head">
+        <div class="now-next">
+          <div><span class="tag" id="now-tag">Now</span> <b id="now-chord">–</b> <span id="now-scale" class="dim"></span></div>
+          <div><span class="tag next" id="next-tag">Next</span> <b id="next-chord"></b> <span id="next-when" class="dim"></span></div>
+        </div>
+        <div class="fret-controls">
+          <select id="scale-pick" title="Scale"></select>
+          <div class="seg" id="label-mode">
+            <button data-v="degree">Intervals</button><button data-v="name">Notes</button>
+          </div>
+          <button id="btn-flip" class="btn small" title="Flip which string is on top">⇅ Low E on top</button>
+        </div>
+      </div>
+      <div class="fretboard-wrap"><svg id="fretboard" role="img" aria-label="Guitar fretboard"></svg></div>
+      <div class="legend">
+        <span><i class="dot root"></i>root</span>
+        <span><i class="dot scale"></i>scale note</span>
+        <span id="legend-tone"><i class="dot tone"></i><span id="legend-tone-label">chord notes</span></span>
+        <span id="scale-notes" class="dim"></span>
+      </div>
+      <div class="play-opts">
+        <label class="check"><input id="show-tones" type="checkbox"> Light up the chord's notes</label>
+        <label class="check">While playing show
+          <select id="play-view">
+            <option value="tune">the tune's scale (steady)</option>
+            <option value="chords">each chord's own scale (changes with the chords)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <h2>What the band hears</h2>
+        <div class="meter-row"><span>Energy</span><div class="meter" id="m-energy"><div class="fill"></div><div class="ticks"></div></div><b id="v-energy">0.00</b></div>
+        <div class="meter-row"><span>Density</span><div class="meter" id="m-density"><div class="fill"></div></div><b id="v-density">0.0</b></div>
+        <div class="meter-row"><span>Mic</span><div class="meter" id="m-mic"><div class="range" id="mic-range"></div><div class="fill"></div></div><b id="v-mic">–</b></div>
+        <div id="range-note" class="small dim range-note"></div>
+        <div class="notes-head small"><span>Notes it heard</span><span id="notes-count" class="dim"></span></div>
+        <div id="note-strip" class="note-strip" title="Each tick is a note the listener caught (last 6 s, newest on the right)"></div>
+        <div class="chips"><span id="chip-rest" class="chip">resting</span></div>
+        <div class="record-row">
+          <button id="btn-record" class="btn small">Record 30 s for tuning</button>
+          <span id="record-note" class="small dim">Saves your playing so the listener can be tuned to your guitar.</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Band</h2>
+        <div class="levels" id="levels"></div>
+        <div id="level-note" class="dim small"></div>
+        <div class="comp-box">
+          <div class="comp-modes" id="comp-modes">
+            <span data-v="fill">Fill</span><span data-v="support">Support</span><span data-v="lay_back">Lay back</span>
+          </div>
+          <div id="comp-reason" class="small"></div>
+        </div>
+        <div class="meter-row"><span>Comping</span><div class="meter" id="m-comp"><div class="fill"></div></div><b id="v-comp">–</b></div>
+        <div class="chips">
+          <span id="chip-building" class="chip">building</span>
+          <span id="chip-layout" class="chip">lay out</span>
+          <span id="chip-push" class="chip">push</span>
+          <span id="chip-ending" class="chip">ending</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Who's playing what</h2>
+        <dl class="parts">
+          <dt>Drums</dt><dd id="p-drums">–</dd>
+          <dt>Bass</dt><dd id="p-bass">–</dd>
+          <dt>Keys</dt><dd id="p-keys">–</dd>
+        </dl>
+        <div class="hits-head small dim">Keys hits per bar (last 16)</div>
+        <div id="hits" class="hits"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hist-head">
+        <h2>Last 30 seconds</h2>
+        <div class="legend small">
+          <span><i class="line energy"></i>energy</span>
+          <span><i class="line density"></i>density</span>
+          <span><i class="line level"></i>band level</span>
+          <span><i class="line comp"></i>comping</span>
+        </div>
+      </div>
+      <canvas id="history" height="150"></canvas>
+    </div>
+  </section>
+</main>
+
+<div id="calib" class="modal" hidden>
+  <div class="modal-box">
+    <div class="small dim" id="calib-step">Step 1 of 5</div>
+    <div class="calib-label" id="calib-label">Stay quiet</div>
+    <div class="calib-left" id="calib-left">3.0</div>
+    <div class="meter big" id="m-calib"><div class="fill"></div></div>
+    <div class="small dim" id="calib-db"></div>
+    <button id="btn-calib-cancel" class="btn">Cancel</button>
+  </div>
+</div>
+
+<footer class="keys">Space start · Esc stop · E ending · P push · L lay out · C calibrate</footer>
+<script src="app.js"></script>
+</body>
+</html>

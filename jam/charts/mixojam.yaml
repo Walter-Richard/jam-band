@@ -1,0 +1,6 @@
+name: Mixolydian Jam (I – bVII)
+# Two-chord jam band vamp, like "Fire on the Mountain" (B to A in B).
+# One scale covers both chords: the key's mixolydian.
+feel: straight
+bars: "I | bVII | I | bVII"
+scales: [mixolydian, major_pentatonic, minor_pentatonic]

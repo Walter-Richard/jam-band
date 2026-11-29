@@ -1,0 +1,5 @@
+name: 12 Bar Blues
+feel: shuffle
+minor_form: minorblues   # used automatically when you pick a minor key
+bars: "I7 | IV7 | I7 | I7 | IV7 | IV7 | I7 | I7 | V7 | IV7 | I7 | V7"
+scales: [blues, minor_pentatonic, major_pentatonic, mixolydian]
