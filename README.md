@@ -4,11 +4,14 @@ A backing band (drums, bass, keys) that listens to you solo on guitar through th
 laptop mic and follows your dynamics. You pick the key, tempo and form; the band
 plays the chart and reacts to how hard and how busy you play.
 
-Built from `Jam Band MVP PRD.md` (Nov 28, 2026).
+![The Jam web page during a 12 bar blues in A, with the simulated player](docs/screenshot.png)
 
 ## Setup (once)
 
+You need a Mac with [Homebrew](https://brew.sh) and Python 3.11 or newer (the commands use 3.13).
+
 ```sh
+git clone https://github.com/Walter-Richard/jam-band.git && cd jam-band
 brew install fluid-synth
 python3.13 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 # Soundfont: GeneralUser GS (~30 MB, git-ignored)
@@ -56,7 +59,7 @@ jam --key E --tempo 96 --form blues12
 jam --key Am                             # minor key switches to the minor blues
 jam --form vamp --key D --feel straight  # one chord modal vamp
 jam --sim                                # no guitar: a simulated player swells and rests
-jam --listen                             # milestone 1: meters only, no band
+jam --listen                             # meters only, no band
 ```
 
 The first run calibrates (about 40 s): stay quiet for 3 s, play soft for 15 s, then
@@ -76,7 +79,8 @@ Other options: `--keys-sound rhodes|piano|organ`, `--bass-sound fingered|acousti
 `--gain 0.55`, `--device N` (see `--list-devices`), `--seed N`, `--soundfont PATH`.
 
 Forms (`jam/charts/*.yaml`, Roman numerals, add your own without code changes):
-`blues12`, `minorblues`, `vamp` (minor), `funkvamp` (dominant), `1625` (I vi ii V).
+`blues12`, `minorblues`, `vamp` (minor), `funkvamp` (dominant), `1625` (I vi ii V),
+`mixojam` (I bVII).
 
 ## How it works
 
@@ -96,21 +100,18 @@ mic ─▶ audio_in ─▶ listener ─▶ conductor ─▶ parts (drums, bass, 
 - **clock.py**: a priority queue plus a sender thread. Beat times are computed from t0, so the tempo never drifts. Note-offs carry tokens so re-struck notes are never cut or left hanging.
 - **config.py**: `player_instrument` is a setting. The band is the instrument profile's roles; bass, piano and guitar-comping are defined but not shipped.
 
-## Status against the PRD milestones
-
-Verified by `pytest` (43 tests, offline, virtual time) and real-time runs with `--sim`:
-
-1. Listener: soft < 0.3 and hard > 0.7 after calibration, density jumps on fast runs, and calibration saves (synthetic signals plus a real calibration pass on the mic).
-2. Clock and drums: no drift (beat times are absolute), levels change only on bar lines, count-in. Real-time sender: median ~0 ms late, worst cases 5–25 ms on a busy machine.
-3. Chart and bass: blues in all 12 keys (A and E checked note by note), bass on the chord root on every bar line, two feel → walking as energy rises.
-4. Keys: busy soloing gets under 60% of the comping hits of sparse soloing at the same loudness; resting gets more hits than playing.
-5. Feel and controls: a 5-minute jam with no stuck notes, a clean ending, and working lay out / push / ending. Humanizing stays within ±8 ms / ±8 velocity.
-
-**Not verified yet (needs you, a guitar and headphones):** how it feels, whether the
-level thresholds suit your playing, and the PRD's open questions (GM sound quality,
-Rhodes vs piano vs organ, tap tempo). The knobs to tune are `LEVEL_THRESHOLDS` in
-`jam/config.py` and `ListenerProfile` (onset sensitivity, rest floor) in the same file.
+## Tests
 
 ```sh
 .venv/bin/pytest -q
 ```
+
+The tests run offline with a simulated player and no audio device. They need the
+soundfont from the setup step.
+
+How it feels with a real guitar still needs tuning. The settings to change are
+`LEVEL_THRESHOLDS` and `ListenerProfile` (onset sensitivity, rest floor) in `jam/config.py`.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The soundfont is a separate download with its own license.
